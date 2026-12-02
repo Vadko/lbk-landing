@@ -1,0 +1,6 @@
+pnpm typecheck
+pnpm lint --quiet
+pnpm exec biome check
+pnpm knip
+# Tests that import what changed since main, plus the ones that scan the repo from disk.
+pnpm vitest related --run --passWithNoTests $(git diff --name-only origin/main...HEAD) src/reactCompiler.test.ts src/i18n/dictionaries.test.ts

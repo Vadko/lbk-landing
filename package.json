@@ -20,7 +20,8 @@
   "lint-staged": {
     "*.{js,ts,tsx,json,css,scss}": [
       "biome check --write --no-errors-on-unmatched"
-    ]
+    ],
+    "src/**/*.{ts,tsx}": "eslint --no-warn-ignored"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "7.2.0",
