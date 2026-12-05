@@ -8,6 +8,7 @@ import {
   getGamePaths,
 } from "@/lib/game-paths-cache";
 import { notFoundResponse } from "@/lib/not-found-response";
+import { openTeamSlugPath } from "@/lib/open-team-path";
 import { fetchRedirect, findMovedGamePath } from "@/lib/redirects";
 import { statusPageResponse } from "@/lib/status-page";
 
@@ -20,6 +21,13 @@ export async function resolveGamePath(
     return null;
   }
   const { locale, section, slug, teamSlug } = game;
+
+  const openPath = openTeamSlugPath(game);
+  if (openPath) {
+    const url = new URL(localizedPath(openPath, locale), request.url);
+    url.search = request.nextUrl.search;
+    return NextResponse.redirect(url, 307);
+  }
 
   // Hot path: one Redis read, no Supabase
   const gamePaths = await getGamePaths();
