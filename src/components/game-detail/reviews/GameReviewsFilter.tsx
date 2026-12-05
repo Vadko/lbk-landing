@@ -20,8 +20,7 @@ export function GameReviewsFilter({
   lists,
 }: GameReviewsFilterProps) {
   const t = useTranslations("gameReviews");
-  const [filter, setFilter] = useState<Filter | null>(null);
-  const shown = filter ?? "all";
+  const [shown, setShown] = useState<Filter>("all");
   const counts: Record<Filter, number> = {
     all: reviews,
     feedback: reviews - errorReviews,
@@ -37,8 +36,8 @@ export function GameReviewsFilter({
               key={option}
               type="button"
               className="review-filter"
-              aria-pressed={filter === option}
-              onClick={() => setFilter(filter === option ? null : option)}
+              aria-pressed={shown === option}
+              onClick={() => setShown(option)}
             >
               {t(`filters.${option}`)}
               <span className="review-filter-count">{counts[option]}</span>
