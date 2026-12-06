@@ -1,5 +1,5 @@
 import { getFromCache, setCache } from "@/lib/cache";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 
 // Cached set of slugs recorded in the deleted_games tombstone table, used by the
 // proxy to decide a 410. Kept warm by the revalidate webhook (recompute-and-set
@@ -10,7 +10,7 @@ const DELETED_SLUGS_KEY = "games:deleted-slugs";
 const DELETED_SLUGS_TTL_SECONDS = 86_400;
 
 async function fetchDeletedSlugs(): Promise<string[]> {
-  const supabase = createServerClient();
+  const supabase = serverClient();
   const { data } = await supabase
     .from("deleted_games")
     .select("slug")

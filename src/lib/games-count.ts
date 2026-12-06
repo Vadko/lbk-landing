@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { getFromCache, setCache } from "@/lib/cache";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 
 const GAMES_COUNT_KEY = "games:count";
 const GAMES_COUNT_TTL_SECONDS = 86_400;
@@ -14,7 +14,7 @@ export async function getGamesCount(): Promise<number> {
     return cached;
   }
 
-  const supabase = createServerClient();
+  const supabase = serverClient();
   const { count } = await supabase
     .from("games_grouped")
     .select("*", { count: "exact", head: true });

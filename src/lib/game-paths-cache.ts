@@ -1,5 +1,5 @@
 import { getFromCache, setCache } from "@/lib/cache";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 import { teamToSlug } from "@/lib/transliterate";
 
 const GAME_PATHS_KEY = "games:paths";
@@ -10,7 +10,7 @@ export function gamePathKey(slug: string, teamSlug: string | null): string {
 }
 
 async function fetchGamePaths(): Promise<string[] | null> {
-  const supabase = createServerClient();
+  const supabase = serverClient();
   const { data, error } = await supabase
     .from("games")
     .select("slug, team")
@@ -54,7 +54,7 @@ export async function refreshGamePathsCache(): Promise<void> {
 export async function fetchLiveTeamSlugs(
   slug: string
 ): Promise<Set<string> | null> {
-  const supabase = createServerClient();
+  const supabase = serverClient();
   const { data, error } = await supabase
     .from("games")
     .select("team")

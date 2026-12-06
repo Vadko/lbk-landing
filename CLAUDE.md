@@ -27,7 +27,7 @@ pnpm start                       # what the deploy runs after build
 
 ## Architecture
 
-Request path: `src/proxy.ts` → route segment (`src/app/[locale]/**`) → `src/lib/*` server helpers → `createServerClient()` (Supabase anon) with Redis in front → HTML. Client-side catalog interaction goes browser → `src/hooks/useGames.ts` (TanStack Query) → `src/app/api/games-list/route.ts` → Supabase.
+Request path: `src/proxy.ts` → route segment (`src/app/[locale]/**`) → `src/lib/*` server helpers → `serverClient()` (Supabase anon, one shared client per process) with Redis in front → HTML. Client-side catalog interaction goes browser → `src/hooks/useGames.ts` (TanStack Query) → `src/app/api/games-list/route.ts` → Supabase.
 
 ### Locale routing
 
@@ -72,7 +72,7 @@ The layout always renders the Navbar and Footer, so pages stay prerenderable. `s
 
 ### Data layer
 
-`src/lib/supabase/server.ts` is nine lines: `createClient<Database>(NEXT_PUBLIC_SUPABASE_URL!, NEXT_PUBLIC_SUPABASE_ANON_KEY!)` from `@supabase/supabase-js`. No `@supabase/ssr`, no browser client, no cookies, no auth, no service role. A fresh client per call. Whatever the landing needs must be readable by the anon role — there is no path to elevate.
+`src/lib/supabase/server.ts` hands out one lazily created anon client per process, `createClient<Database>` from `@supabase/supabase-js` with `persistSession`, `autoRefreshToken` and `detectSessionInUrl` off. No `@supabase/ssr`, no browser client, no cookies, no auth, no service role. Never create a client per call: outside a browser each one starts a 30 s token-refresh `setInterval` that is never cleared, and a client per request ran the production server out of heap every few hours. Whatever the landing needs must be readable by the anon role — there is no path to elevate.
 
 - Every raw `games` query **must** carry `.eq("approved", true).eq("hide", false)` — see `src/lib/games.ts`, `src/app/sitemap.ts`, `src/app/api/games-teams/route.ts`, `src/lib/proxy-games.ts`. Omitting them leaks unapproved translations publicly.
 - `games_grouped` queries carry no filters; the view is trusted to apply them. Keep it that way.
@@ -211,7 +211,7 @@ After any change: `pnpm format && pnpm typecheck && pnpm lint && pnpm knip && pn
 
 Build-time, inlined into the client bundle (rotating any of these needs a rebuild, not a restart): `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (baked into the prerendered `/captcha`), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_STORAGE_IMAGES_URL`, `NEXT_PUBLIC_SENTRY_DSN`, plus `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`/`SENTRY_URL` and `SOURCE_COMMIT` (Sentry release name is `${package version}-${commit.slice(0,7)}`; version is still `0.1.0` and never bumped). Server-runtime only: `REDIS_URL`, `REVALIDATE_SECRET`, `GITHUB_TOKEN` (optional, raises the GitHub API rate limit for `/api/github-releases`).
 
-Nothing validates env vars. `src/lib/images.ts` and `src/lib/supabase/server.ts` use `!` at module scope, so a missing value yields `undefined/...` URLs rather than an error.
+Nothing validates env vars at startup. `src/lib/images.ts` uses `!` at module scope, so a missing value yields `undefined/...` URLs rather than an error; `serverClient()` throws on its first call without the two Supabase vars, and retries on the next.
 
 `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` (packages published in the last 3 days will not install; `minimumReleaseAgeExclude` exempts only our own `@lbklauncher/dicebear-vyshyvanka`) and `dangerouslyAllowAllBuilds: false` with an explicit `allowBuilds` list (`@sentry/cli`, `esbuild`, `sharp`, `unrs-resolver`, `workerd`) — a new dep with a postinstall script must be added there or its build step is skipped silently. `.npmrc` sets `save-exact=true`; pin new deps exactly (only `embla-carousel-*`, `react-markdown`, `remark-breaks` still carry carets).
 

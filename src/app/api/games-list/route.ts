@@ -4,7 +4,7 @@ import { isNameSort, orderCatalog } from "@/lib/catalogOrder";
 import { GAMES_PER_PAGE } from "@/lib/constants";
 import type { Database } from "@/lib/database.types";
 import { buildFtsQueries, getTranslitVariant } from "@/lib/search-utils";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 import type { GameGroup, TranslationItem } from "@/lib/types";
 
 type GamesGroupedRow = Database["public"]["Views"]["games_grouped"]["Row"];
@@ -106,7 +106,7 @@ export async function GET(request: NextRequest) {
     const offset = (page - 1) * GAMES_PER_PAGE;
     const limit = GAMES_PER_PAGE;
 
-    const supabase = createServerClient();
+    const supabase = serverClient();
 
     if (
       hasActiveFilters(
@@ -186,7 +186,7 @@ function cacheHeaders() {
 }
 
 async function fuzzySearch(
-  supabase: ReturnType<typeof createServerClient>,
+  supabase: ReturnType<typeof serverClient>,
   search: string,
   offset: number,
   limit: number,
@@ -228,7 +228,7 @@ async function fuzzySearch(
 }
 
 async function fetchWithFilter(
-  supabase: ReturnType<typeof createServerClient>,
+  supabase: ReturnType<typeof serverClient>,
   params: {
     offset: number;
     limit: number;
