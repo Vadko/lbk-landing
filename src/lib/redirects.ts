@@ -1,8 +1,8 @@
 import { cacheLife } from "next/cache";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 
 export async function fetchRedirect(oldPath: string): Promise<string | null> {
-  const supabase = createServerClient();
+  const supabase = serverClient();
 
   const { data } = await supabase
     .from("slug_redirects")

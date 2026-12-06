@@ -53,7 +53,7 @@ const db = vi.hoisted(() => {
 });
 
 vi.mock("@/lib/supabase/server", () => ({
-  createServerClient: () => db.client,
+  serverClient: () => db.client,
 }));
 
 function row(slug: string) {

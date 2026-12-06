@@ -1,4 +1,4 @@
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 import type { GameReviewsPage, GameReviewType } from "@/lib/types";
 
 const PAGE_SIZE = 10;
@@ -11,7 +11,7 @@ export async function fetchReviewsPage(
   type?: GameReviewType
 ): Promise<GameReviewsPage> {
   const { data, error } =
-    await createServerClient().functions.invoke<GameReviewsPage>(
+    await serverClient().functions.invoke<GameReviewsPage>(
       "reviews?action=list",
       {
         body: { gameId, cursor, limit: PAGE_SIZE, ...(type && { type }) },

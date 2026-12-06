@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { cacheLife } from "next/cache";
 import { routing } from "@/i18n/routing";
 import { localizedAlternates, localizedUrl } from "@/lib/localizedAlternates";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 import { teamToSlug } from "@/lib/transliterate";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
@@ -23,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   "use cache";
   cacheLife("hours");
 
-  const supabase = createServerClient();
+  const supabase = serverClient();
 
   const { data: games } = await supabase
     .from("games")

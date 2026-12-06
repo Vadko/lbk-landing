@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getFromCache, setCache } from "@/lib/cache";
-import { createServerClient } from "@/lib/supabase/server";
+import { serverClient } from "@/lib/supabase/server";
 
 const CACHE_KEY = "landing:stats";
 const CACHE_TTL_SECONDS = 86400;
@@ -15,7 +15,7 @@ interface LandingStats {
 }
 
 async function fetchFromSupabase(): Promise<LandingStats> {
-  const supabase = createServerClient();
+  const supabase = serverClient();
   const { data, error } = await supabase.rpc("get_landing_stats").single();
 
   if (error) {
