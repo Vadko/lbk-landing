@@ -27,7 +27,7 @@ pnpm start                       # what the deploy runs after build
 
 ## Architecture
 
-Request path: `src/proxy.ts` → route segment (`src/app/[locale]/**`) → `src/lib/*` server helpers → `serverClient()` (Supabase anon, one shared client per process) with Redis in front → HTML. Client-side catalog interaction goes browser → `src/hooks/useGames.ts` (TanStack Query) → `src/app/api/games-list/route.ts` → Supabase.
+Request path: `src/proxy.ts` → route segment (`src/app/[locale]/**`) → `src/lib/*` server helpers → `serverClient()` (Supabase anon, one shared client per server bundle) with Redis in front → HTML. Client-side catalog interaction goes browser → `src/hooks/useGames.ts` (TanStack Query) → `src/app/api/games-list/route.ts` → Supabase.
 
 ### Locale routing
 
@@ -72,7 +72,7 @@ The layout always renders the Navbar and Footer, so pages stay prerenderable. `s
 
 ### Data layer
 
-`src/lib/supabase/server.ts` hands out one lazily created anon client per process, `createClient<Database>` from `@supabase/supabase-js` with `persistSession`, `autoRefreshToken` and `detectSessionInUrl` off. No `@supabase/ssr`, no browser client, no cookies, no auth, no service role. Never create a client per call: outside a browser each one starts a 30 s token-refresh `setInterval` that is never cleared, and a client per request ran the production server out of heap every few hours. Whatever the landing needs must be readable by the anon role — there is no path to elevate.
+`src/lib/supabase/server.ts` hands out one lazily created anon client per module instance (Next compiles it once per server bundle: proxy, pages, route handlers), `createClient<Database>` from `@supabase/supabase-js` with `persistSession`, `autoRefreshToken` and `detectSessionInUrl` off. No `@supabase/ssr`, no browser client, no cookies, no auth, no service role. `autoRefreshToken: false` is what matters: outside a browser a client with it on starts a 30 s token-refresh `setInterval` that is never cleared, and a client per request ran the production server out of heap every few hours. Never create a client per call. Whatever the landing needs must be readable by the anon role — there is no path to elevate.
 
 - Every raw `games` query **must** carry `.eq("approved", true).eq("hide", false)` — see `src/lib/games.ts`, `src/app/sitemap.ts`, `src/app/api/games-teams/route.ts`, `src/lib/proxy-games.ts`. Omitting them leaks unapproved translations publicly.
 - `games_grouped` queries carry no filters; the view is trusted to apply them. Keep it that way.

@@ -20,7 +20,7 @@ function createAnonClient(): SupabaseClient<Database> {
   });
 }
 
-// One anon client per process: outside a browser every supabase-js client starts a token-refresh timer that never stops, so a client per call grew the heap until the server crashed
+// Outside a browser a supabase-js client with autoRefreshToken starts a refresh timer that is never cleared, so a client per call grew the heap until the server crashed
 export function serverClient(): SupabaseClient<Database> {
   shared.client ??= createAnonClient();
   return shared.client;
