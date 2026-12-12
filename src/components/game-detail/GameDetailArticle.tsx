@@ -47,6 +47,7 @@ export async function GameDetailArticle({
   const bannerUrl = getImageUrl(game.banner_path, game.updated_at);
   const logoUrl = getImageUrl(game.logo_path, game.updated_at);
   const featuredInfo = getFeaturedInfo(slug, game.team);
+  const teamPath = `/games/${slug}/${teamToSlug(game.team)}`;
 
   const breadcrumbItems = [
     { name: t("gameBreadcrumbs.home"), url: localizedUrl("/", locale) },
@@ -54,18 +55,12 @@ export async function GameDetailArticle({
       name: t("gameBreadcrumbs.catalog"),
       url: localizedUrl("/games", locale),
     },
-    { name: game.name, url: localizedUrl(`/games/${slug}`, locale) },
     ...(otherTranslations.length > 0
       ? [
-          {
-            name: game.team,
-            url: localizedUrl(
-              `/games/${slug}/${teamToSlug(game.team)}`,
-              locale
-            ),
-          },
+          { name: game.name, url: localizedUrl(`/games/${slug}`, locale) },
+          { name: game.team, url: localizedUrl(teamPath, locale) },
         ]
-      : []),
+      : [{ name: game.name, url: localizedUrl(teamPath, locale) }]),
   ];
 
   return (
