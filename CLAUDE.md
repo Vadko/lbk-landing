@@ -1,11 +1,11 @@
 # lbk-landing
 
-Public marketing + catalog site for LBK Launcher (`https://lbklauncher.com`): landing, game catalog, per-translation pages, donaters, collaboration, guides&tools, tech-stack, setup, legal. Next.js 16.4.2 App Router (`cacheComponents: true`) / React 19.2.6 / pnpm 11.4.0 / Node 22. Reads the **same Supabase Postgres as lbk-admin, but anon-key only**, with an ioredis key/value cache in front. All user-facing copy is served through next-intl in four locales: `uk` (the source, `src/i18n/uk.ts`, at unprefixed URLs) plus `en`, `be`, `pl` under `/en`, `/be`, `/pl`, kept key-for-key in sync.
+Public marketing + catalog site for LBK Launcher (`https://lbklauncher.com`): landing, game catalog, per-translation pages, donaters, collaboration, guides&tools, tech-stack, setup, legal. Next.js 16.4.2 App Router (`cacheComponents: true`) / React 19.2.6 / pnpm 12.28.0 / Node 22. Reads the **same Supabase Postgres as lbk-admin, but anon-key only**, with an ioredis key/value cache in front. All user-facing copy is served through next-intl in four locales: `uk` (the source, `src/i18n/uk.ts`, at unprefixed URLs) plus `en`, `be`, `pl` under `/en`, `/be`, `/pl`, kept key-for-key in sync.
 
 ## Commands
 
 ```bash
-pnpm install --frozen-lockfile   # pnpm 11.4.0 exactly (packageManager + volta + CI; Railpack reads packageManager)
+pnpm install --frozen-lockfile   # pnpm 12.28.0 exactly (packageManager + volta + CI; Railpack reads packageManager)
 pnpm dev                         # localhost:3000
 pnpm typecheck                   # tsc --noEmit          — CI gate 1
 pnpm lint                        # eslint src            — CI gate 2
