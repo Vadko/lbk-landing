@@ -4268,8 +4268,10 @@ input[type="search"]::-webkit-search-decoration {
   border-radius: 12px;
 }
 
+/* Shows around an ad narrower than the slot, the corners as RevIQ rounds its ads */
 .game-ad-box[data-ad] {
-  border-radius: 0;
+  background: var(--glass-bg);
+  border-radius: 5px;
 }
 
 /* RevIQ's script marks a slot it has no ad for */
