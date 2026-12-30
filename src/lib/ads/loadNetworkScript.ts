@@ -1,8 +1,28 @@
+interface GoogleTag {
+  cmd: (() => void)[];
+  setConfig?: (config: { adExpansion: { enabled: boolean } }) => void;
+}
+
+declare global {
+  interface Window {
+    googletag?: GoogleTag;
+  }
+}
+
 const SCRIPT_URL = "https://js.rev.iq/lbklauncher.com";
 
 const shared: { loading?: Promise<void> } = {};
 
+// On phones Google widens the ad while RevIQ's styles keep the slot's size, which crops the ad
+function keepAdSize() {
+  window.googletag ??= { cmd: [] };
+  window.googletag.cmd.push(() => {
+    window.googletag?.setConfig?.({ adExpansion: { enabled: false } });
+  });
+}
+
 function appendScript(): Promise<void> {
+  keepAdSize();
   return new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = SCRIPT_URL;
