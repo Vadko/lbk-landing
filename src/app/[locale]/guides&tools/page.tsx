@@ -52,6 +52,11 @@ const docsList: DocsSection[] = [
         linkUrl: "https://www.youtube.com/watch?v=RBDyfcDiprc",
         id: "gimpTextures",
       },
+      {
+        linkUrl:
+          "https://docs.google.com/document/d/123RFiUAGywMLOz20-1yVMQBDrOXIYyBJSBtd25akJtM/edit?usp=sharing",
+        id: "aiTranslation",
+      },
     ],
   },
   {
@@ -74,6 +79,10 @@ const docsList: DocsSection[] = [
         linkUrl:
           "https://www.intel.com/content/www/us/en/developer/articles/tool/intel-texture-works-plugin.html",
         id: "textureTools",
+      },
+      {
+        linkUrl: "https://github.com/LittleBitUA/LBEditor/releases/latest",
+        id: "lbeditor",
       },
     ],
   },
