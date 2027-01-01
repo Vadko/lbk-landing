@@ -34,12 +34,12 @@ export function DonatersStatsSection() {
     id: "collected" | "donors";
   }> = [
     {
-      number: 126,
+      number: 169,
       suffix: "K",
       id: "collected",
     },
     {
-      number: 932,
+      number: 1095,
       id: "donors",
     },
   ];
